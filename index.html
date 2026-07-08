@@ -1,0 +1,1180 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cotizador SP Tecnología</title>
+<style>
+/* ============================================================
+   COTIZADOR SP TECNOLOGÍA — SP ASOCIADOS, S.A. DE C.V.
+   Archivo único autocontenido. Sin dependencias externas.
+   ============================================================ */
+
+:root {
+  /* Paleta de marca — ajustar aquí */
+  --azul:        #00A9CE;   /* primario turquesa */
+  --azul-oscuro: #007A99;   /* variante oscura del primario */
+  --azul-tenue:  #E5F6FA;   /* fondo suave turquesa */
+  --verde:       #7AC143;   /* acento (usar con moderación) */
+  --verde-oscuro:#5E9E2F;
+  --tinta:       #1E2A32;   /* texto principal */
+  --gris:        #5C6B76;   /* texto secundario */
+  --gris-claro:  #94A3AD;
+  --linea:       #DCE4E9;
+  --fondo:       #F2F5F7;
+  --blanco:      #FFFFFF;
+  --peligro:     #C0392B;
+  --radio: 10px;
+  --sombra: 0 1px 3px rgba(30,42,50,.08), 0 4px 16px rgba(30,42,50,.06);
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+html { -webkit-text-size-adjust: 100%; }
+
+body {
+  font-family: system-ui, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+  background: var(--fondo);
+  color: var(--tinta);
+  font-size: 15px;
+  line-height: 1.45;
+}
+
+/* ============================================================
+   VISTA 1 — FORMULARIO (solo pantalla)
+   ============================================================ */
+
+#app { max-width: 1080px; margin: 0 auto; padding: 0 20px 80px; }
+
+.app-header {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 16px; padding: 22px 0 18px;
+  border-bottom: 3px solid var(--azul);
+  margin-bottom: 26px;
+}
+.app-brand { display: flex; align-items: center; gap: 12px; }
+.app-brand h1 { font-size: 20px; font-weight: 700; letter-spacing: .2px; }
+.app-brand h1 small { display: block; font-size: 12px; font-weight: 500; color: var(--gris); letter-spacing: .6px; }
+.app-header .num-actual {
+  font-size: 13px; color: var(--gris); text-align: right;
+}
+.app-header .num-actual strong { display: block; font-size: 18px; color: var(--azul-oscuro); font-variant-numeric: tabular-nums; }
+
+.card {
+  background: var(--blanco); border-radius: var(--radio);
+  box-shadow: var(--sombra); padding: 22px 24px; margin-bottom: 20px;
+  border: 1px solid var(--linea);
+}
+.card > h2 {
+  font-size: 13px; font-weight: 700; text-transform: uppercase;
+  letter-spacing: 1.2px; color: var(--azul-oscuro); margin-bottom: 16px;
+  display: flex; align-items: center; gap: 8px;
+}
+.card > h2::before { content: ""; width: 8px; height: 8px; background: var(--verde); border-radius: 2px; display: inline-block; }
+
+.grid { display: grid; gap: 14px 18px; }
+.grid-3 { grid-template-columns: repeat(3, 1fr); }
+.grid-4 { grid-template-columns: repeat(4, 1fr); }
+.grid-2 { grid-template-columns: repeat(2, 1fr); }
+.span-2 { grid-column: span 2; }
+
+label.campo { display: flex; flex-direction: column; gap: 5px; font-size: 12.5px; font-weight: 600; color: var(--gris); }
+label.campo span.et { letter-spacing: .3px; }
+
+input[type=text], input[type=date], input[type=email], input[type=number], select, textarea {
+  font: inherit; color: var(--tinta);
+  border: 1px solid var(--linea); border-radius: 6px;
+  padding: 8px 10px; background: #FBFDFE; width: 100%;
+  transition: border-color .15s, box-shadow .15s;
+}
+input:focus, select:focus, textarea:focus {
+  outline: none; border-color: var(--azul);
+  box-shadow: 0 0 0 3px rgba(0,169,206,.15);
+}
+textarea { resize: vertical; min-height: 64px; }
+
+.check-row { display: flex; gap: 18px; align-items: center; flex-wrap: wrap; padding-top: 4px; }
+.check-row label { display: flex; align-items: center; gap: 7px; font-size: 14px; font-weight: 500; color: var(--tinta); cursor: pointer; }
+.check-row input[type=checkbox] { width: 16px; height: 16px; accent-color: var(--azul); cursor: pointer; }
+
+/* Tabla de productos (formulario) */
+#tabla-form { width: 100%; border-collapse: collapse; }
+#tabla-form th {
+  text-align: left; font-size: 11.5px; text-transform: uppercase; letter-spacing: .8px;
+  color: var(--gris); padding: 6px 8px 8px; border-bottom: 2px solid var(--linea);
+}
+#tabla-form td { padding: 6px 5px; vertical-align: top; }
+#tabla-form tr.fila-det td { padding: 0 5px 12px; border-bottom: 1px solid #EEF2F4; }
+tr.fila-det details summary {
+  cursor: pointer; font-size: 12px; color: var(--azul-oscuro); font-weight: 600;
+  padding: 2px 0 4px; user-select: none; list-style-position: inside;
+}
+tr.fila-det details summary:hover { color: var(--azul); }
+.ficha-form { display: flex; gap: 14px; align-items: flex-start; padding: 8px 0 2px; flex-wrap: wrap; }
+.ficha-img { display: flex; flex-direction: column; gap: 8px; align-items: flex-start; }
+.mini-img { width: 120px; height: 95px; object-fit: contain; border: 1px solid var(--linea); border-radius: 6px; background: #fff; padding: 4px; }
+.ficha-form textarea { flex: 1; min-width: 240px; min-height: 76px; font-size: 13px; }
+#tabla-form td.total-cell { text-align: right; font-variant-numeric: tabular-nums; font-weight: 600; padding-top: 14px; white-space: nowrap; }
+#tabla-form input { padding: 7px 8px; font-size: 14px; }
+#tabla-form textarea.desc { min-height: 38px; font-size: 14px; padding: 7px 8px; }
+.btn-quitar {
+  background: none; border: none; color: var(--gris-claro); font-size: 18px;
+  cursor: pointer; padding: 8px 6px; line-height: 1; border-radius: 6px;
+}
+.btn-quitar:hover { color: var(--peligro); background: #FDF0EE; }
+
+.productos-pie { display: flex; justify-content: space-between; align-items: flex-start; margin-top: 14px; gap: 20px; flex-wrap: wrap; }
+
+/* Interruptor IVA */
+.switch { display: inline-flex; align-items: center; gap: 10px; cursor: pointer; font-size: 14px; font-weight: 600; color: var(--tinta); user-select: none; }
+.switch input { display: none; }
+.switch .pista {
+  width: 42px; height: 23px; border-radius: 20px; background: var(--gris-claro);
+  position: relative; transition: background .2s; flex: none;
+}
+.switch .pista::after {
+  content: ""; position: absolute; top: 2.5px; left: 3px; width: 18px; height: 18px;
+  border-radius: 50%; background: #fff; transition: transform .2s;
+  box-shadow: 0 1px 2px rgba(0,0,0,.25);
+}
+.switch input:checked + .pista { background: var(--verde); }
+.switch input:checked + .pista::after { transform: translateX(18px); }
+.switch .ayuda { display: block; font-size: 11.5px; font-weight: 400; color: var(--gris); }
+
+/* Totales en formulario */
+.totales-form { min-width: 260px; margin-left: auto; }
+.totales-form div { display: flex; justify-content: space-between; padding: 5px 2px; font-variant-numeric: tabular-nums; }
+.totales-form .fila-total {
+  border-top: 2px solid var(--tinta); margin-top: 4px; padding-top: 8px;
+  font-size: 18px; font-weight: 700; color: var(--azul-oscuro);
+}
+
+/* Botones */
+.btn {
+  font: inherit; font-weight: 600; border: none; cursor: pointer;
+  border-radius: 7px; padding: 10px 18px; font-size: 14px;
+  transition: filter .15s, transform .05s;
+  display: inline-flex; align-items: center; gap: 7px;
+}
+.btn:active { transform: translateY(1px); }
+.btn:hover { filter: brightness(1.06); }
+.btn-primario { background: var(--azul); color: #fff; }
+.btn-verde { background: var(--verde); color: #fff; }
+.btn-neutro { background: #E8EDF0; color: var(--tinta); }
+.btn-borde { background: #fff; color: var(--azul-oscuro); border: 1.5px solid var(--azul); }
+.btn-chico { padding: 5px 11px; font-size: 12.5px; border-radius: 6px; }
+.btn-peligro-suave { background: #FDF0EE; color: var(--peligro); }
+
+.acciones { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; }
+
+/* Lista de cotizaciones guardadas */
+#lista-guardadas { list-style: none; }
+#lista-guardadas li {
+  display: flex; align-items: center; gap: 14px; flex-wrap: wrap;
+  padding: 11px 4px; border-bottom: 1px solid #EEF2F4;
+}
+#lista-guardadas li:last-child { border-bottom: none; }
+#lista-guardadas .g-num { font-weight: 700; color: var(--azul-oscuro); font-variant-numeric: tabular-nums; min-width: 110px; }
+#lista-guardadas .g-cliente { flex: 1; min-width: 140px; }
+#lista-guardadas .g-total { font-variant-numeric: tabular-nums; font-weight: 600; }
+#lista-guardadas .g-fecha { color: var(--gris); font-size: 13px; }
+.vacio { color: var(--gris-claro); font-style: italic; padding: 6px 2px; }
+
+/* Aviso flotante */
+#aviso {
+  position: fixed; bottom: 24px; left: 50%; transform: translate(-50%, 80px);
+  background: var(--tinta); color: #fff; padding: 11px 22px; border-radius: 8px;
+  font-size: 14px; box-shadow: 0 6px 24px rgba(0,0,0,.25); opacity: 0;
+  transition: transform .25s, opacity .25s; pointer-events: none; z-index: 60;
+}
+#aviso.visible { transform: translate(-50%, 0); opacity: 1; }
+
+/* Barra de vista previa */
+#barra-preview {
+  display: none; position: sticky; top: 0; z-index: 50;
+  background: var(--tinta); color: #fff;
+  padding: 12px 24px; align-items: center; gap: 14px;
+  box-shadow: 0 2px 10px rgba(0,0,0,.3);
+}
+#barra-preview .titulo-prev { font-weight: 600; margin-right: auto; font-size: 14.5px; }
+
+body.modo-preview #app { display: none; }
+body.modo-preview #barra-preview { display: flex; }
+body.modo-preview { background: #9AA7AF; }
+
+/* ============================================================
+   VISTA 2 — DOCUMENTO DE COTIZACIÓN
+   ============================================================ */
+
+#documento { display: none; }
+body.modo-preview #documento { display: block; }
+
+.hoja {
+  width: 8.5in; min-height: 10.5in; margin: 26px auto; background: #fff;
+  padding: .45in .6in .4in;
+  box-shadow: 0 4px 30px rgba(0,0,0,.28);
+  display: flex; flex-direction: column;
+  color: var(--tinta); font-size: 10pt;
+}
+
+/* Encabezado del documento */
+.doc-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 20px; }
+.doc-marca { display: flex; align-items: center; gap: 12px; }
+.doc-marca .nombre-marca { line-height: 1.15; }
+.doc-marca .nombre-marca b { font-size: 17pt; font-weight: 800; letter-spacing: .5px; color: var(--tinta); }
+.doc-marca .nombre-marca b em { font-style: normal; color: var(--azul); }
+.doc-marca .nombre-marca span { display: block; font-size: 8pt; color: var(--gris); letter-spacing: 1.6px; margin-top: 2px; }
+
+.doc-cot { text-align: right; }
+.doc-cot .etq { font-size: 9pt; letter-spacing: 2.5px; color: var(--gris); font-weight: 600; }
+.doc-cot .num { font-size: 20pt; font-weight: 800; color: var(--azul); font-variant-numeric: tabular-nums; line-height: 1.1; }
+
+/* Franja de metadatos */
+.doc-meta {
+  display: flex; margin-top: 13px; border-radius: 8px; overflow: hidden;
+  background: var(--azul-tenue); border: 1px solid #C9EAF3;
+}
+.doc-meta > div { flex: 1; padding: 6px 14px; }
+.doc-meta > div + div { border-left: 1px solid #C9EAF3; }
+.doc-meta .m-et { font-size: 7.5pt; text-transform: uppercase; letter-spacing: 1.2px; color: var(--azul-oscuro); font-weight: 700; }
+.doc-meta .m-val { font-size: 10pt; font-weight: 600; margin-top: 1px; }
+
+/* Cliente */
+.doc-cliente { margin-top: 12px; display: flex; justify-content: space-between; gap: 24px; align-items: flex-end; }
+.doc-cliente .c-et { font-size: 8pt; text-transform: uppercase; letter-spacing: 1.4px; color: var(--gris); font-weight: 700; margin-bottom: 3px; }
+.doc-cliente .c-empresa { font-size: 13pt; font-weight: 800; }
+.doc-cliente .c-detalle { color: var(--gris); font-size: 9.5pt; }
+
+/* Tabla de productos */
+.doc-tabla { width: 100%; border-collapse: collapse; margin-top: 11px; page-break-inside: avoid; }
+.doc-tabla thead th {
+  background: var(--azul); color: #fff; font-size: 8pt; text-transform: uppercase;
+  letter-spacing: 1px; padding: 6px 9px; text-align: left; font-weight: 700;
+}
+.doc-tabla thead th.der, .doc-tabla td.der { text-align: right; }
+.doc-tabla thead th:first-child { border-radius: 6px 0 0 0; }
+.doc-tabla thead th:last-child { border-radius: 0 6px 0 0; }
+.doc-tabla tbody td { padding: 5px 9px; border-bottom: 1px solid var(--linea); vertical-align: top; font-size: 9pt; }
+.doc-tabla tbody tr:nth-child(even) td { background: #F6FAFC; }
+.doc-tabla td.num, .doc-tabla td.der { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.doc-tabla td.cant { text-align: center; }
+.doc-tabla th.cant { text-align: center; }
+
+/* Totales */
+.doc-totales-zona { display: flex; justify-content: flex-end; page-break-inside: avoid; }
+.doc-totales { width: 2.9in; margin-top: 6px; font-variant-numeric: tabular-nums; }
+.doc-totales .fila { display: flex; justify-content: space-between; padding: 3px 10px; font-size: 10pt; }
+.doc-totales .fila[hidden] { display: none !important; }
+.nota-sin-iva { font-size: 8pt; color: var(--gris); font-style: italic; text-align: right; padding: 4px 10px 0; }
+.doc-totales .fila .et { color: var(--gris); font-weight: 600; font-size: 8.5pt; text-transform: uppercase; letter-spacing: .8px; align-self: center; }
+.doc-totales .fila-final {
+  background: var(--tinta); color: #fff; border-radius: 6px;
+  padding: 6px 10px; margin-top: 4px; font-size: 12.5pt; font-weight: 800;
+}
+.doc-totales .fila-final .et { color: #B8E8F2; font-size: 8.5pt; }
+
+/* Nota */
+.doc-nota {
+  margin-top: 10px; padding: 7px 13px; background: #F4FAEC;
+  border-left: 3px solid var(--verde); border-radius: 0 6px 6px 0;
+  font-size: 9.5pt; page-break-inside: avoid;
+}
+.doc-nota b { color: var(--verde-oscuro); font-size: 8pt; text-transform: uppercase; letter-spacing: 1px; display: block; margin-bottom: 2px; }
+
+/* Condiciones */
+.doc-condiciones { margin-top: 11px; page-break-inside: avoid; }
+.doc-condiciones h3, .doc-garantia h3 {
+  font-size: 8.5pt; text-transform: uppercase; letter-spacing: 1.4px;
+  color: var(--azul-oscuro); border-bottom: 1.5px solid var(--azul);
+  padding-bottom: 3px; margin-bottom: 5px; font-weight: 800;
+}
+.doc-condiciones table { width: 100%; border-collapse: collapse; font-size: 9pt; }
+.doc-condiciones td { padding: 1.5px 0; vertical-align: top; }
+.doc-condiciones td.k { width: 1.55in; font-weight: 700; color: var(--gris); font-size: 8.5pt; text-transform: uppercase; letter-spacing: .5px; padding-right: 10px; }
+
+/* Garantía (letra pequeña) */
+.doc-garantia { margin-top: 11px; page-break-inside: avoid; }
+.doc-garantia ul { margin-left: 15px; font-size: 7.5pt; color: var(--gris); line-height: 1.42; }
+.doc-garantia li { margin-bottom: 1px; }
+
+/* Firmas */
+.doc-firmas {
+  margin-top: auto; padding-top: 20px; display: flex; justify-content: space-between;
+  gap: 40px; align-items: flex-end; page-break-inside: avoid;
+}
+.doc-firma-caja { flex: 1; max-width: 3.2in; }
+.doc-firma-caja .linea-firma { border-bottom: 1px solid var(--tinta); height: 28px; }
+.doc-firma-caja .pie-firma { font-size: 8pt; color: var(--gris); margin-top: 4px; text-align: center; }
+.doc-ejecutivo { text-align: right; font-size: 9pt; color: var(--gris); }
+.doc-ejecutivo .e-nombre { font-size: 10.5pt; font-weight: 800; color: var(--tinta); }
+.doc-ejecutivo .e-cargo { color: var(--azul-oscuro); font-weight: 600; margin-bottom: 2px; }
+
+/* Anexo: fichas de producto */
+.hoja[hidden] { display: none !important; }
+.anexo-header {
+  display: flex; justify-content: space-between; align-items: center; gap: 20px;
+  border-bottom: 2px solid var(--azul); padding-bottom: 10px; margin-bottom: 4px;
+}
+.anexo-header .etq-anexo { font-size: 9pt; letter-spacing: 2.5px; color: var(--gris); font-weight: 700; text-align: right; }
+.anexo-header .num-anexo { font-size: 14pt; font-weight: 800; color: var(--azul); font-variant-numeric: tabular-nums; text-align: right; }
+.ficha-doc {
+  display: flex; gap: .3in; padding: 16px 0; border-bottom: 1px solid var(--linea);
+  page-break-inside: avoid; align-items: flex-start;
+}
+.ficha-doc:last-child { border-bottom: none; }
+.ficha-doc-img { flex: none; width: 2.3in; }
+.ficha-doc-img img {
+  width: 100%; max-height: 2.2in; object-fit: contain;
+  border: 1px solid var(--linea); border-radius: 8px; padding: 6px; background: #fff;
+}
+.ficha-doc-txt { flex: 1; min-width: 0; }
+.ficha-marca { font-size: 8pt; letter-spacing: 1.5px; text-transform: uppercase; color: var(--verde-oscuro); font-weight: 800; }
+.ficha-titulo { font-size: 11pt; font-weight: 800; margin: 2px 0 6px; line-height: 1.3; }
+.ficha-detalle { font-size: 9pt; color: var(--gris); white-space: pre-line; line-height: 1.55; }
+
+/* Pie con datos de la empresa */
+.doc-pie {
+  margin-top: 12px; padding-top: 6px; border-top: 2px solid var(--azul);
+  font-size: 7.5pt; color: var(--gris); line-height: 1.5;
+  display: flex; justify-content: space-between; gap: 18px; page-break-inside: avoid;
+}
+.doc-pie b { color: var(--tinta); }
+.doc-pie .pie-der { text-align: right; white-space: nowrap; }
+
+/* ============================================================
+   IMPRESIÓN — el diálogo de imprimir solo muestra el documento
+   ============================================================ */
+@page { size: letter; margin: 0; }
+
+@media print {
+  body, body.modo-preview { background: #fff; }
+  #app, #barra-preview, #aviso { display: none !important; }
+  #documento { display: block !important; }
+  .hoja {
+    width: 8.5in; min-height: 0; margin: 0; box-shadow: none;
+    padding: .42in .6in .38in;
+  }
+  .hoja-anexo { page-break-before: always; }
+  * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+}
+
+/* Responsive básico del formulario */
+@media (max-width: 860px) {
+  .grid-3, .grid-4 { grid-template-columns: 1fr 1fr; }
+}
+@media (max-width: 560px) {
+  .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; }
+  .span-2 { grid-column: span 1; }
+  .app-header { flex-direction: column; align-items: flex-start; }
+}
+</style>
+</head>
+<body>
+
+<!-- ============ BARRA DE VISTA PREVIA (pantalla) ============ -->
+<div id="barra-preview">
+  <span class="titulo-prev">Vista previa del documento — use «Guardar como PDF» en el diálogo de impresión</span>
+  <button class="btn btn-verde" onclick="window.print()">🖨 Imprimir / Guardar PDF</button>
+  <button class="btn btn-neutro" onclick="cerrarPreview()">← Volver al formulario</button>
+</div>
+
+<!-- ============ VISTA 1 — FORMULARIO ============ -->
+<div id="app">
+  <header class="app-header">
+    <div class="app-brand">
+      <!-- Logo pequeño para la interfaz -->
+      <svg width="40" height="40" viewBox="0 0 48 48" aria-hidden="true">
+        <defs><linearGradient id="gLogoApp" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stop-color="#00A9CE"/><stop offset="1" stop-color="#7AC143"/>
+        </linearGradient></defs>
+        <rect x="10" y="10" width="28" height="28" rx="5" transform="rotate(45 24 24)" fill="url(#gLogoApp)"/>
+        <text x="24" y="29" text-anchor="middle" font-family="system-ui, sans-serif" font-size="13" font-weight="800" fill="#fff">SP</text>
+      </svg>
+      <h1>Cotizador SP Tecnología <small>SP ASOCIADOS, S.A. DE C.V. — herramienta interna</small></h1>
+    </div>
+    <div class="num-actual">Cotización en edición <strong id="num-header">—</strong></div>
+  </header>
+
+  <!-- Datos de la cotización -->
+  <section class="card">
+    <h2>Datos de la cotización</h2>
+    <div class="grid grid-3">
+      <label class="campo"><span class="et">N.º de cotización</span>
+        <input type="text" id="f-numero">
+      </label>
+      <label class="campo"><span class="et">Fecha</span>
+        <input type="date" id="f-fecha">
+      </label>
+      <label class="campo"><span class="et">Validez de la oferta</span>
+        <input type="text" id="f-validez" value="3 días">
+      </label>
+      <label class="campo"><span class="et">Condición de pago</span>
+        <select id="f-condicion">
+          <option>Contado</option>
+          <option>Crédito 15 días</option>
+          <option>Crédito 30 días</option>
+        </select>
+      </label>
+      <label class="campo span-2"><span class="et">Fecha de entrega</span>
+        <input type="text" id="f-entrega" value="Inmediata a 24 horas después de Orden de Compra">
+      </label>
+    </div>
+    <div class="grid" style="margin-top:14px">
+      <label class="campo"><span class="et">Forma de pago</span>
+        <div class="check-row">
+          <label><input type="checkbox" class="f-pago" value="Cheque" checked> Cheque</label>
+          <label><input type="checkbox" class="f-pago" value="Transferencia" checked> Transferencia</label>
+          <label><input type="checkbox" class="f-pago" value="Efectivo"> Efectivo</label>
+        </div>
+      </label>
+    </div>
+  </section>
+
+  <!-- Cliente -->
+  <section class="card">
+    <h2>Datos del cliente</h2>
+    <div class="grid grid-4">
+      <label class="campo"><span class="et">Empresa</span><input type="text" id="f-cli-empresa" placeholder="Nombre de la empresa"></label>
+      <label class="campo"><span class="et">Contacto</span><input type="text" id="f-cli-contacto" placeholder="Nombre del contacto"></label>
+      <label class="campo"><span class="et">Correo</span><input type="email" id="f-cli-correo" placeholder="correo@empresa.com"></label>
+      <label class="campo"><span class="et">Teléfono</span><input type="text" id="f-cli-tel" placeholder="0000-0000"></label>
+    </div>
+  </section>
+
+  <!-- Productos -->
+  <section class="card">
+    <h2>Productos</h2>
+    <table id="tabla-form">
+      <thead>
+        <tr>
+          <th style="width:13%">Marca</th>
+          <th style="width:9%">Cantidad</th>
+          <th>Descripción</th>
+          <th style="width:13%">P. Unitario ($)</th>
+          <th style="width:11%; text-align:right">P. Total</th>
+          <th style="width:34px"></th>
+        </tr>
+      </thead>
+      <tbody id="tbody-form"></tbody>
+    </table>
+
+    <div class="productos-pie">
+      <div>
+        <button class="btn btn-borde" id="btn-agregar" type="button">+ Agregar producto</button>
+        <div style="margin-top:18px">
+          <label class="switch">
+            <input type="checkbox" id="f-con-iva" checked>
+            <span class="pista"></span>
+            <span>Sumar IVA (13%)
+              <span class="ayuda">Activo: al subtotal se le suma el 13% de IVA.<br>Inactivo: no se suma IVA; el total queda igual al subtotal.</span>
+            </span>
+          </label>
+        </div>
+      </div>
+      <div class="totales-form">
+        <div><span>SUB TOTAL</span><strong id="t-sub">$0.00</strong></div>
+        <div><span>IVA (13%)</span><strong id="t-iva">$0.00</strong></div>
+        <div class="fila-total"><span>TOTAL</span><span id="t-total">$0.00</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Notas -->
+  <section class="card">
+    <h2>Notas (opcional)</h2>
+    <textarea id="f-notas" placeholder="Ej.: Para cumplir con el requerimiento se agrega memoria, disco y licencia W11 Pro"></textarea>
+  </section>
+
+  <!-- Condiciones y garantía (editables) -->
+  <section class="card">
+    <h2>Condiciones y garantía</h2>
+    <div class="grid grid-2">
+      <label class="campo"><span class="et">Transporte</span>
+        <input type="text" id="f-transporte">
+      </label>
+      <label class="campo"><span class="et">Garantía (línea en condiciones)</span>
+        <input type="text" id="f-garantia">
+      </label>
+    </div>
+    <label class="campo" style="margin-top:14px">
+      <span class="et">Términos de garantía — un término por línea; cada línea aparece como viñeta en el documento. Puede agregar, quitar o modificar libremente.</span>
+      <textarea id="f-terminos" rows="6"></textarea>
+    </label>
+    <div style="margin-top:8px">
+      <button class="btn btn-chico btn-neutro" id="btn-terminos-def" type="button">↺ Restaurar términos estándar</button>
+    </div>
+  </section>
+
+  <!-- Ejecutivo -->
+  <section class="card">
+    <h2>Ejecutivo de cuenta</h2>
+    <div class="grid grid-4">
+      <label class="campo"><span class="et">Nombre</span><input type="text" id="f-eje-nombre" value="Roxana Martínez"></label>
+      <label class="campo"><span class="et">Cargo</span><input type="text" id="f-eje-cargo" value="Ejecutiva de Negocios"></label>
+      <label class="campo"><span class="et">Teléfonos</span><input type="text" id="f-eje-tel" value="2292-2819 / 7944-1420"></label>
+      <label class="campo"><span class="et">Correo</span><input type="email" id="f-eje-correo" value="bmartinez@spasociados.net"></label>
+    </div>
+  </section>
+
+  <!-- Acciones -->
+  <section class="card">
+    <h2>Acciones</h2>
+    <div class="acciones">
+      <button class="btn btn-primario" id="btn-preview" type="button">👁 Vista previa / Generar PDF</button>
+      <button class="btn btn-verde" id="btn-guardar" type="button">💾 Guardar cotización</button>
+      <button class="btn btn-neutro" id="btn-nueva" type="button">✚ Nueva cotización</button>
+    </div>
+  </section>
+
+  <!-- Guardadas -->
+  <section class="card">
+    <h2>Cotizaciones guardadas</h2>
+    <ul id="lista-guardadas"></ul>
+  </section>
+</div>
+
+<!-- ============ VISTA 2 — DOCUMENTO (se imprime) ============ -->
+<div id="documento">
+  <div class="hoja">
+
+    <!-- Encabezado -->
+    <header class="doc-header">
+      <div class="doc-marca">
+        <!-- ══════════════════════════════════════════════════════
+             LOGO — REEMPLAZAR AQUÍ POR EL LOGO REAL:
+             sustituir este bloque <svg> por
+             <img src="data:image/png;base64,....." style="height:54px" alt="SP Tecnología">
+             con el logo oficial codificado en base64.
+             ══════════════════════════════════════════════════════ -->
+        <svg width="54" height="54" viewBox="0 0 48 48" aria-label="Logo SP Tecnología">
+          <defs><linearGradient id="gLogoDoc" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stop-color="#00A9CE"/><stop offset="1" stop-color="#7AC143"/>
+          </linearGradient></defs>
+          <rect x="10" y="10" width="28" height="28" rx="5" transform="rotate(45 24 24)" fill="url(#gLogoDoc)"/>
+          <text x="24" y="29" text-anchor="middle" font-family="system-ui, sans-serif" font-size="13" font-weight="800" fill="#fff">SP</text>
+        </svg>
+        <div class="nombre-marca">
+          <b>SP <em>TECNOLOGÍA</em></b>
+          <span>SP ASOCIADOS, S.A. DE C.V.</span>
+        </div>
+      </div>
+      <div class="doc-cot">
+        <div class="etq">COTIZACIÓN</div>
+        <div class="num" id="d-numero">COT-2026-001</div>
+      </div>
+    </header>
+
+    <!-- Franja de metadatos -->
+    <div class="doc-meta">
+      <div><div class="m-et">Fecha</div><div class="m-val" id="d-fecha">—</div></div>
+      <div><div class="m-et">Validez de la oferta</div><div class="m-val" id="d-validez">—</div></div>
+      <div><div class="m-et">Condición de pago</div><div class="m-val" id="d-condicion">—</div></div>
+    </div>
+
+    <!-- Cliente -->
+    <div class="doc-cliente">
+      <div>
+        <div class="c-et">Cotización preparada para:</div>
+        <div class="c-empresa" id="d-cli-empresa">—</div>
+        <div class="c-detalle" id="d-cli-contacto"></div>
+      </div>
+      <div class="c-detalle" id="d-cli-extra" style="text-align:right"></div>
+    </div>
+
+    <!-- Tabla de productos -->
+    <table class="doc-tabla">
+      <thead>
+        <tr>
+          <th style="width:.95in">Marca</th>
+          <th class="cant" style="width:.55in">Cant.</th>
+          <th>Descripción</th>
+          <th class="der" style="width:1in">P. Unitario</th>
+          <th class="der" style="width:1in">P. Total</th>
+        </tr>
+      </thead>
+      <tbody id="d-tbody"></tbody>
+    </table>
+
+    <!-- Totales -->
+    <div class="doc-totales-zona">
+      <div class="doc-totales">
+        <div class="fila"><span class="et">Sub Total</span><span id="d-sub">$0.00</span></div>
+        <div class="fila" id="d-fila-iva"><span class="et">IVA (13%)</span><span id="d-iva">$0.00</span></div>
+        <div class="fila fila-final"><span class="et">TOTAL</span><span id="d-total">$0.00</span></div>
+        <div class="nota-sin-iva" id="d-sin-iva" hidden>Los precios cotizados no incluyen IVA.</div>
+      </div>
+    </div>
+
+    <!-- Nota -->
+    <div class="doc-nota" id="d-nota-caja" hidden>
+      <b>Nota</b><span id="d-nota"></span>
+    </div>
+
+    <!-- Condiciones -->
+    <div class="doc-condiciones">
+      <h3>Condiciones de la oferta</h3>
+      <table>
+        <tr><td class="k">Fecha de entrega</td><td id="d-entrega">—</td></tr>
+        <tr><td class="k">Transporte</td><td id="d-transporte">Incluido</td></tr>
+        <tr><td class="k">Forma de pago</td><td id="d-pago">—</td></tr>
+        <tr><td class="k">Garantía</td><td id="d-garantia-linea">12 meses en todos los productos, salvo indicación contraria en la descripción.</td></tr>
+      </table>
+    </div>
+
+    <!-- Garantía resumida (términos editables desde el formulario) -->
+    <div class="doc-garantia" id="d-garantia-sec">
+      <h3>Términos de garantía</h3>
+      <ul id="d-terminos"></ul>
+    </div>
+
+    <!-- Firmas -->
+    <div class="doc-firmas">
+      <div class="doc-firma-caja">
+        <div class="linea-firma"></div>
+        <div class="pie-firma">Nombre del encargado que autoriza — Firma y sello</div>
+      </div>
+      <div class="doc-ejecutivo">
+        Atentamente,
+        <div class="e-nombre" id="d-eje-nombre">—</div>
+        <div class="e-cargo" id="d-eje-cargo"></div>
+        <div id="d-eje-tel"></div>
+        <div id="d-eje-correo"></div>
+      </div>
+    </div>
+
+    <!-- Pie: datos de la empresa -->
+    <footer class="doc-pie">
+      <div>
+        <b>SP ASOCIADOS, S.A. DE C.V.</b> · Calle Madrid, Col. Providencia #714, San Salvador, El Salvador<br>
+        Reg. IVA: 298608-5 · NIT: 0614-210121-105-4 · bmartinez@spasociados.net · Tel: 2292-2819
+      </div>
+      <div class="pie-der">
+        <b>Cuenta Banco Agrícola</b><br>552-004971-3
+      </div>
+    </footer>
+
+  </div>
+
+  <!-- ANEXO — Fichas de producto (imagen + descripción detallada).
+       Se genera automáticamente como página adicional cuando algún
+       producto tiene imagen o descripción detallada. -->
+  <div class="hoja hoja-anexo" id="d-anexo" hidden>
+    <header class="anexo-header">
+      <div class="doc-marca">
+        <svg width="40" height="40" viewBox="0 0 48 48" aria-hidden="true">
+          <defs><linearGradient id="gLogoAnexo" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stop-color="#00A9CE"/><stop offset="1" stop-color="#7AC143"/>
+          </linearGradient></defs>
+          <rect x="10" y="10" width="28" height="28" rx="5" transform="rotate(45 24 24)" fill="url(#gLogoAnexo)"/>
+          <text x="24" y="29" text-anchor="middle" font-family="system-ui, sans-serif" font-size="13" font-weight="800" fill="#fff">SP</text>
+        </svg>
+        <div class="nombre-marca">
+          <b>SP <em>TECNOLOGÍA</em></b>
+          <span>SP ASOCIADOS, S.A. DE C.V.</span>
+        </div>
+      </div>
+      <div>
+        <div class="etq-anexo">ANEXO — DETALLE DE PRODUCTOS</div>
+        <div class="num-anexo" id="d-anexo-num">—</div>
+      </div>
+    </header>
+    <div id="d-fichas"></div>
+  </div>
+</div>
+
+<div id="aviso"></div>
+
+<script>
+/* ============================================================
+   LÓGICA DEL COTIZADOR
+   ============================================================ */
+(function () {
+  "use strict";
+
+  var LS_CONTADOR = "spCotizador.contador";   // próximo número correlativo
+  var LS_GUARDADAS = "spCotizador.cotizaciones";
+  var IVA = 0.13;
+
+  /* Textos por defecto de condiciones y garantía (editables por cotización) */
+  var DEF_TRANSPORTE = "Incluido";
+  var DEF_GARANTIA = "12 meses en todos los productos, salvo indicación contraria en la descripción.";
+  var DEF_TERMINOS = [
+    "Es responsabilidad del cliente validar que las especificaciones cotizadas cumplen con su requerimiento antes de emitir la Orden de Compra.",
+    "Toda gestión de garantía debe coordinarse a través de ventas@spasociados.net, indicando número de cotización o factura.",
+    "El cliente dispone de 5 días hábiles a partir de la entrega para notificar cualquier inconformidad o defecto de fábrica.",
+    "Los reclamos de garantía se resuelven en un plazo máximo de 30 días hábiles, según diagnóstico del fabricante.",
+    "La garantía no cubre daños por mal uso, alteraciones o reparaciones por terceros, derrames de líquidos ni golpes."
+  ];
+
+  var $ = function (id) { return document.getElementById(id); };
+
+  /* ---------- utilidades ---------- */
+
+  function moneda(n) {
+    return "$" + n.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  }
+  function r2(n) { return Math.round((n + Number.EPSILON) * 100) / 100; }
+  function esc(s) {
+    return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  }
+  function hoyISO() {
+    var d = new Date();
+    return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+  }
+  var MESES = ["enero","febrero","marzo","abril","mayo","junio","julio","agosto","septiembre","octubre","noviembre","diciembre"];
+  function fechaLarga(iso) {
+    if (!iso) return "—";
+    var p = iso.split("-");
+    return parseInt(p[2], 10) + " de " + MESES[parseInt(p[1], 10) - 1] + " de " + p[0];
+  }
+  function aviso(msg) {
+    var el = $("aviso");
+    el.textContent = msg;
+    el.classList.add("visible");
+    clearTimeout(aviso._t);
+    aviso._t = setTimeout(function () { el.classList.remove("visible"); }, 2600);
+  }
+
+  /* ---------- correlativo ---------- */
+
+  function leerContador() {
+    var n = parseInt(localStorage.getItem(LS_CONTADOR), 10);
+    return isNaN(n) || n < 1 ? 1 : n;
+  }
+  function correlativo(n) {
+    return "COT-" + new Date().getFullYear() + "-" + String(n).padStart(3, "0");
+  }
+  function proximoNumero() { return correlativo(leerContador()); }
+
+  /* ---------- cotizaciones guardadas ---------- */
+
+  function leerGuardadas() {
+    try { return JSON.parse(localStorage.getItem(LS_GUARDADAS)) || []; }
+    catch (e) { return []; }
+  }
+  function escribirGuardadas(arr) {
+    localStorage.setItem(LS_GUARDADAS, JSON.stringify(arr));
+  }
+
+  /* ---------- filas de productos ---------- */
+
+  // Redimensiona la imagen a máx. 900px y la convierte a JPEG base64
+  // para que quepa en localStorage y no engorde el PDF.
+  function procesarImagen(file, cb) {
+    var lector = new FileReader();
+    lector.onload = function (e) {
+      var img = new Image();
+      img.onload = function () {
+        var MAX = 900, w = img.width, h = img.height;
+        if (w > MAX || h > MAX) {
+          var k = Math.min(MAX / w, MAX / h);
+          w = Math.round(w * k); h = Math.round(h * k);
+        }
+        var c = document.createElement("canvas");
+        c.width = w; c.height = h;
+        var ctx = c.getContext("2d");
+        ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, w, h); // fondo blanco para PNG transparentes
+        ctx.drawImage(img, 0, 0, w, h);
+        cb(c.toDataURL("image/jpeg", 0.85));
+      };
+      img.src = e.target.result;
+    };
+    lector.readAsDataURL(file);
+  }
+
+  function agregarFila(datos) {
+    datos = datos || {};
+    var tr = document.createElement("tr");
+    tr.className = "fila-prod";
+    tr.innerHTML =
+      '<td><input type="text" class="p-marca" value="' + esc(datos.marca) + '" placeholder="Marca"></td>' +
+      '<td><input type="number" class="p-cant" min="1" step="1" value="' + esc(datos.cantidad || 1) + '"></td>' +
+      '<td><textarea class="desc p-desc" placeholder="Descripción del producto">' + esc(datos.descripcion) + '</textarea></td>' +
+      '<td><input type="number" class="p-precio" min="0" step="0.01" value="' + esc(datos.precio != null ? datos.precio : "") + '"></td>' +
+      '<td class="total-cell p-total">$0.00</td>' +
+      '<td><button type="button" class="btn-quitar" title="Eliminar fila">✕</button></td>';
+
+    // Fila de ficha para el anexo (imagen + descripción detallada, opcional)
+    var trDet = document.createElement("tr");
+    trDet.className = "fila-det";
+    trDet.innerHTML =
+      '<td colspan="6"><details' + ((datos.imagen || datos.detalle) ? " open" : "") + '>' +
+      '<summary>Ficha para anexo — imagen y descripción detallada (opcional)</summary>' +
+      '<div class="ficha-form">' +
+        '<div class="ficha-img">' +
+          '<img class="mini-img" alt="Imagen del producto" hidden>' +
+          '<label class="btn btn-chico btn-borde" style="cursor:pointer">📷 Elegir imagen<input type="file" accept="image/*" class="p-imagen" hidden></label>' +
+          '<button type="button" class="btn btn-chico btn-peligro-suave p-quitar-img" hidden>Quitar imagen</button>' +
+        '</div>' +
+        '<textarea class="p-detalle" placeholder="Descripción detallada para el anexo: especificaciones, características, qué incluye… (una línea por característica)">' + esc(datos.detalle) + '</textarea>' +
+      '</div></details></td>';
+    trDet._imagen = datos.imagen || "";
+
+    var mini = trDet.querySelector(".mini-img");
+    var btnQuitarImg = trDet.querySelector(".p-quitar-img");
+    function pintarMini() {
+      if (trDet._imagen) { mini.src = trDet._imagen; mini.hidden = false; btnQuitarImg.hidden = false; }
+      else { mini.removeAttribute("src"); mini.hidden = true; btnQuitarImg.hidden = true; }
+    }
+    pintarMini();
+    trDet.querySelector(".p-imagen").addEventListener("change", function () {
+      var f = this.files && this.files[0];
+      if (!f) return;
+      procesarImagen(f, function (dataURL) { trDet._imagen = dataURL; pintarMini(); });
+      this.value = "";
+    });
+    btnQuitarImg.addEventListener("click", function () { trDet._imagen = ""; pintarMini(); });
+
+    tr.querySelector(".btn-quitar").addEventListener("click", function () {
+      trDet.remove();
+      tr.remove();
+      recalcular();
+    });
+    tr.addEventListener("input", recalcular);
+    $("tbody-form").appendChild(tr);
+    $("tbody-form").appendChild(trDet);
+    recalcular();
+    return tr;
+  }
+
+  function leerProductos() {
+    var filas = $("tbody-form").querySelectorAll("tr.fila-prod");
+    var out = [];
+    filas.forEach(function (tr) {
+      var marca = tr.querySelector(".p-marca").value.trim();
+      var cant = parseFloat(tr.querySelector(".p-cant").value) || 0;
+      var desc = tr.querySelector(".p-desc").value.trim();
+      var precio = parseFloat(tr.querySelector(".p-precio").value) || 0;
+      var det = tr.nextElementSibling;
+      var detalle = det && det.classList.contains("fila-det") ? det.querySelector(".p-detalle").value.trim() : "";
+      var imagen = det && det.classList.contains("fila-det") ? (det._imagen || "") : "";
+      if (marca || desc || precio || detalle || imagen) {
+        out.push({ marca: marca, cantidad: cant, descripcion: desc, precio: precio, detalle: detalle, imagen: imagen });
+      }
+    });
+    return out;
+  }
+
+  /* ---------- cálculo de totales ---------- */
+
+  function calcularTotales(productos, conIva) {
+    var sub = 0;
+    productos.forEach(function (p) { sub += r2((p.cantidad || 0) * (p.precio || 0)); });
+    sub = r2(sub);
+    var iva = conIva ? r2(sub * IVA) : 0;
+    return { sub: sub, iva: iva, total: r2(sub + iva) };
+  }
+
+  function recalcular() {
+    var conIva = $("f-con-iva").checked;
+    var filas = $("tbody-form").querySelectorAll("tr.fila-prod");
+    filas.forEach(function (tr) {
+      var cant = parseFloat(tr.querySelector(".p-cant").value) || 0;
+      var precio = parseFloat(tr.querySelector(".p-precio").value) || 0;
+      tr.querySelector(".p-total").textContent = moneda(r2(cant * precio));
+    });
+    var t = calcularTotales(leerProductos(), conIva);
+    $("t-sub").textContent = moneda(t.sub);
+    $("t-iva").textContent = moneda(t.iva);
+    $("t-total").textContent = moneda(t.total);
+  }
+
+  /* ---------- capturar / rellenar formulario ---------- */
+
+  function capturar() {
+    var pagos = [];
+    document.querySelectorAll(".f-pago:checked").forEach(function (c) { pagos.push(c.value); });
+    return {
+      numero: $("f-numero").value.trim(),
+      fecha: $("f-fecha").value,
+      validez: $("f-validez").value.trim(),
+      condicion: $("f-condicion").value,
+      formasPago: pagos,
+      entrega: $("f-entrega").value.trim(),
+      cliente: {
+        empresa: $("f-cli-empresa").value.trim(),
+        contacto: $("f-cli-contacto").value.trim(),
+        correo: $("f-cli-correo").value.trim(),
+        telefono: $("f-cli-tel").value.trim()
+      },
+      productos: leerProductos(),
+      conIva: $("f-con-iva").checked,
+      notas: $("f-notas").value.trim(),
+      transporte: $("f-transporte").value.trim(),
+      garantia: $("f-garantia").value.trim(),
+      terminos: $("f-terminos").value.split("\n").map(function (t) { return t.trim(); }).filter(Boolean),
+      ejecutivo: {
+        nombre: $("f-eje-nombre").value.trim(),
+        cargo: $("f-eje-cargo").value.trim(),
+        telefonos: $("f-eje-tel").value.trim(),
+        correo: $("f-eje-correo").value.trim()
+      }
+    };
+  }
+
+  function rellenar(q) {
+    $("f-numero").value = q.numero || "";
+    $("f-fecha").value = q.fecha || hoyISO();
+    $("f-validez").value = q.validez || "3 días";
+    $("f-condicion").value = q.condicion || "Contado";
+    document.querySelectorAll(".f-pago").forEach(function (c) {
+      c.checked = (q.formasPago || []).indexOf(c.value) !== -1;
+    });
+    $("f-entrega").value = q.entrega || "Inmediata a 24 horas después de Orden de Compra";
+    $("f-cli-empresa").value = (q.cliente && q.cliente.empresa) || "";
+    $("f-cli-contacto").value = (q.cliente && q.cliente.contacto) || "";
+    $("f-cli-correo").value = (q.cliente && q.cliente.correo) || "";
+    $("f-cli-tel").value = (q.cliente && q.cliente.telefono) || "";
+    $("f-notas").value = q.notas || "";
+    $("f-transporte").value = q.transporte != null ? q.transporte : DEF_TRANSPORTE;
+    $("f-garantia").value = q.garantia != null ? q.garantia : DEF_GARANTIA;
+    $("f-terminos").value = (q.terminos && q.terminos.length ? q.terminos : DEF_TERMINOS).join("\n");
+    $("f-con-iva").checked = q.conIva !== false; // por defecto se suma el IVA
+    if (q.ejecutivo) {
+      $("f-eje-nombre").value = q.ejecutivo.nombre || "";
+      $("f-eje-cargo").value = q.ejecutivo.cargo || "";
+      $("f-eje-tel").value = q.ejecutivo.telefonos || "";
+      $("f-eje-correo").value = q.ejecutivo.correo || "";
+    }
+    $("tbody-form").innerHTML = "";
+    (q.productos && q.productos.length ? q.productos : [{}]).forEach(agregarFila);
+    actualizarHeader();
+    recalcular();
+  }
+
+  function actualizarHeader() {
+    $("num-header").textContent = $("f-numero").value || "—";
+  }
+
+  /* ---------- render del documento ---------- */
+
+  function renderDocumento(q) {
+    $("d-numero").textContent = q.numero || "—";
+    $("d-fecha").textContent = fechaLarga(q.fecha);
+    $("d-validez").textContent = q.validez || "—";
+    $("d-condicion").textContent = q.condicion || "—";
+
+    $("d-cli-empresa").textContent = q.cliente.empresa || "—";
+    $("d-cli-contacto").textContent = q.cliente.contacto ? "Atención: " + q.cliente.contacto : "";
+    var extra = [];
+    if (q.cliente.correo) extra.push(q.cliente.correo);
+    if (q.cliente.telefono) extra.push("Tel: " + q.cliente.telefono);
+    $("d-cli-extra").innerHTML = extra.map(esc).join("<br>");
+
+    var tb = $("d-tbody");
+    tb.innerHTML = "";
+    q.productos.forEach(function (p) {
+      var tr = document.createElement("tr");
+      tr.innerHTML =
+        "<td>" + esc(p.marca) + "</td>" +
+        '<td class="cant num">' + esc(p.cantidad) + "</td>" +
+        "<td>" + esc(p.descripcion) + "</td>" +
+        '<td class="der">' + moneda(r2(p.precio)) + "</td>" +
+        '<td class="der">' + moneda(r2(p.cantidad * p.precio)) + "</td>";
+      tb.appendChild(tr);
+    });
+
+    var conIva = q.conIva !== false;
+    var t = calcularTotales(q.productos, conIva);
+    $("d-sub").textContent = moneda(t.sub);
+    $("d-iva").textContent = moneda(t.iva);
+    $("d-total").textContent = moneda(t.total);
+    $("d-fila-iva").hidden = !conIva;
+    $("d-sin-iva").hidden = conIva;
+
+    $("d-nota-caja").hidden = !q.notas;
+    $("d-nota").textContent = q.notas;
+
+    $("d-entrega").textContent = q.entrega || "—";
+    $("d-transporte").textContent = q.transporte || "—";
+    $("d-pago").textContent = q.formasPago.length ? q.formasPago.join(" / ") : "—";
+    $("d-garantia-linea").textContent = q.garantia || "—";
+
+    // Términos de garantía (viñetas editables)
+    var ulTerminos = $("d-terminos");
+    ulTerminos.innerHTML = "";
+    (q.terminos || []).forEach(function (t) {
+      var li = document.createElement("li");
+      li.textContent = t;
+      ulTerminos.appendChild(li);
+    });
+    $("d-garantia-sec").hidden = !(q.terminos && q.terminos.length);
+
+    // Anexo: fichas con imagen y/o descripción detallada
+    var fichas = q.productos.filter(function (p) { return p.imagen || p.detalle; });
+    $("d-anexo").hidden = !fichas.length;
+    $("d-anexo-num").textContent = q.numero || "—";
+    var contFichas = $("d-fichas");
+    contFichas.innerHTML = "";
+    fichas.forEach(function (p) {
+      var div = document.createElement("div");
+      div.className = "ficha-doc";
+      div.innerHTML =
+        (p.imagen ? '<div class="ficha-doc-img"><img src="' + esc(p.imagen) + '" alt="Imagen del producto"></div>' : "") +
+        '<div class="ficha-doc-txt">' +
+          '<div class="ficha-marca">' + esc(p.marca) + "</div>" +
+          '<div class="ficha-titulo">' + esc(p.descripcion) + "</div>" +
+          (p.detalle ? '<div class="ficha-detalle">' + esc(p.detalle) + "</div>" : "") +
+        "</div>";
+      contFichas.appendChild(div);
+    });
+
+    $("d-eje-nombre").textContent = q.ejecutivo.nombre;
+    $("d-eje-cargo").textContent = q.ejecutivo.cargo;
+    $("d-eje-tel").textContent = q.ejecutivo.telefonos ? "Tel: " + q.ejecutivo.telefonos : "";
+    $("d-eje-correo").textContent = q.ejecutivo.correo;
+  }
+
+  /* ---------- acciones ---------- */
+
+  function verPreview() {
+    renderDocumento(capturar());
+    document.body.classList.add("modo-preview");
+    window.scrollTo(0, 0);
+    // Pequeña pausa para que el navegador pinte el documento antes del diálogo
+    setTimeout(function () { window.print(); }, 350);
+  }
+  window.cerrarPreview = function () {
+    document.body.classList.remove("modo-preview");
+  };
+
+  function guardar() {
+    var q = capturar();
+    if (!q.numero) { aviso("Ingrese un número de cotización."); return; }
+    if (!q.productos.length) { aviso("Agregue al menos un producto."); return; }
+
+    q.id = Date.now();
+    q.guardadaEn = new Date().toISOString();
+    var lista = leerGuardadas();
+    lista.unshift(q);
+    try {
+      escribirGuardadas(lista);
+    } catch (e) {
+      aviso("No se pudo guardar: el espacio de almacenamiento está lleno. Elimine cotizaciones antiguas o quite imágenes.");
+      return;
+    }
+
+    // Avanza el contador correlativo: si el número guardado sigue el
+    // formato COT-AAAA-NNN, el próximo será NNN+1 (respetando ediciones manuales).
+    var m = q.numero.match(/(\d+)\s*$/);
+    var usado = m ? parseInt(m[1], 10) : 0;
+    var contador = leerContador();
+    localStorage.setItem(LS_CONTADOR, String(Math.max(contador, usado + 1)));
+
+    renderGuardadas();
+    aviso("Cotización " + q.numero + " guardada. Próximo correlativo: " + proximoNumero());
+  }
+
+  function nueva() {
+    rellenar({
+      numero: proximoNumero(),
+      fecha: hoyISO(),
+      formasPago: ["Cheque", "Transferencia"],
+      productos: [{}],
+      ejecutivo: {
+        nombre: "Roxana Martínez",
+        cargo: "Ejecutiva de Negocios",
+        telefonos: "2292-2819 / 7944-1420",
+        correo: "bmartinez@spasociados.net"
+      }
+    });
+    aviso("Nueva cotización " + proximoNumero());
+  }
+
+  function renderGuardadas() {
+    var ul = $("lista-guardadas");
+    var lista = leerGuardadas();
+    ul.innerHTML = "";
+    if (!lista.length) {
+      ul.innerHTML = '<li class="vacio">No hay cotizaciones guardadas todavía.</li>';
+      return;
+    }
+    lista.forEach(function (q) {
+      var t = calcularTotales(q.productos || [], q.conIva !== false);
+      var li = document.createElement("li");
+      li.innerHTML =
+        '<span class="g-num">' + esc(q.numero) + "</span>" +
+        '<span class="g-cliente">' + esc(q.cliente.empresa || "(sin cliente)") + "</span>" +
+        '<span class="g-total">' + moneda(t.total) + "</span>" +
+        '<span class="g-fecha">' + esc(q.fecha) + "</span>" +
+        '<button class="btn btn-chico btn-borde acc-cargar" type="button">Cargar</button>' +
+        '<button class="btn btn-chico btn-neutro acc-dup" type="button">Duplicar</button>' +
+        '<button class="btn btn-chico btn-peligro-suave acc-del" type="button">Eliminar</button>';
+      li.querySelector(".acc-cargar").addEventListener("click", function () {
+        rellenar(q);
+        aviso("Cotización " + q.numero + " cargada para edición.");
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      });
+      li.querySelector(".acc-dup").addEventListener("click", function () {
+        var copia = JSON.parse(JSON.stringify(q));
+        copia.numero = proximoNumero();
+        copia.fecha = hoyISO();
+        rellenar(copia);
+        aviso("Duplicada como " + copia.numero + " — edítela y guárdela.");
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      });
+      li.querySelector(".acc-del").addEventListener("click", function () {
+        if (!confirm("¿Eliminar la cotización " + q.numero + "?")) return;
+        escribirGuardadas(leerGuardadas().filter(function (x) { return x.id !== q.id; }));
+        renderGuardadas();
+        aviso("Cotización eliminada.");
+      });
+      ul.appendChild(li);
+    });
+  }
+
+  /* ---------- datos de ejemplo (semilla) ---------- */
+
+  var SEMILLA = {
+    fecha: hoyISO(),
+    validez: "3 días",
+    condicion: "Contado",
+    formasPago: ["Cheque", "Transferencia"],
+    entrega: "Inmediata a 24 horas después de Orden de Compra",
+    cliente: { empresa: "Indufoam", contacto: "Lic. Ever Castillo", correo: "", telefono: "" },
+    conIva: true,
+    notas: "Para cumplir con el requerimiento se agrega memoria, disco y licencia W11 Pro",
+    productos: [
+      { marca: "HP", cantidad: 1, descripcion: 'HP 15-fb3009la - Notebook - 15.6" AMD Ryzen 5 8645HS / 5.0 GHz 8GB 512GB SSD NVIDIA GeForce RTX 3050', precio: 895.00,
+        detalle: 'Pantalla 15.6" Full HD (1920 × 1080), antirreflejo\nProcesador AMD Ryzen 5 8645HS, hasta 5.0 GHz, 6 núcleos\nMemoria 8GB DDR5 (ampliada a 16GB con módulo adicional cotizado)\nAlmacenamiento SSD 512GB NVMe + SSD 1TB adicional cotizado\nVideo NVIDIA GeForce RTX 3050 6GB GDDR6\nSistema operativo Windows 11 Pro (licencia GGWA de legalización)\nGarantía 12 meses' },
+      { marca: "Kingston", cantidad: 1, descripcion: "Kingston 8GB DDR5 5600MT/s SODIMM", precio: 107.50 },
+      { marca: "Kingston", cantidad: 1, descripcion: "Kingston SSD 1000G NV3 M.2 2280 PCIe 4.0 NVMe", precio: 183.50 },
+      { marca: "Microsoft", cantidad: 1, descripcion: "Windows GGWA - Windows 11 Pro - Legalization Get Genuine", precio: 185.00 }
+    ],
+    ejecutivo: {
+      nombre: "Roxana Martínez",
+      cargo: "Ejecutiva de Negocios",
+      telefonos: "2292-2819 / 7944-1420",
+      correo: "bmartinez@spasociados.net"
+    }
+  };
+
+  /* ---------- inicialización ---------- */
+
+  $("btn-agregar").addEventListener("click", function () {
+    var tr = agregarFila();
+    tr.querySelector(".p-marca").focus();
+  });
+  $("btn-preview").addEventListener("click", verPreview);
+  $("btn-guardar").addEventListener("click", guardar);
+  $("btn-nueva").addEventListener("click", nueva);
+  $("btn-terminos-def").addEventListener("click", function () {
+    $("f-terminos").value = DEF_TERMINOS.join("\n");
+    aviso("Términos de garantía restaurados al texto estándar.");
+  });
+  $("f-con-iva").addEventListener("change", recalcular);
+  $("f-numero").addEventListener("input", actualizarHeader);
+
+  // Al cerrar el diálogo de impresión se mantiene la vista previa;
+  // el usuario decide cuándo volver al formulario.
+
+  var semilla = JSON.parse(JSON.stringify(SEMILLA));
+  semilla.numero = proximoNumero();
+  rellenar(semilla);
+  renderGuardadas();
+})();
+</script>
+</body>
+</html>
